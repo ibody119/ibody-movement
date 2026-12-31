@@ -280,12 +280,17 @@
   .fact .fact-links .sep{display:inline;margin-top:0;color:var(--faint);user-select:none}
   .scope{display:grid;grid-template-columns:1fr;gap:10px}
   @media (min-width:620px){.scope{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+  @media (min-width:960px){.scope{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
   .scope-item{
     padding:18px 18px 17px;border-radius:18px;border:1px solid var(--line);
     background:linear-gradient(170deg,var(--card-2),var(--card));
   }
   .scope-item b{display:block;font-size:15.5px;font-weight:700;letter-spacing:-.015em;line-height:1.45;color:var(--ink)}
   .scope-item span{display:block;margin-top:5px;font-size:13.5px;color:var(--muted);line-height:1.62}
+  @media (min-width:620px){
+    .scope-item.is-wide{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:4px 18px;text-align:center;padding:20px 24px}
+    .scope-item.is-wide span{margin-top:0}
+  }
 
   /* ---------- Direction ---------- */
   .principles{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:clamp(30px,4.8vw,50px)}
@@ -1271,10 +1276,13 @@
       <div class="block-gap rv">
         <h3 class="sub-title">IBODY MOVEMENT 코칭 영역</h3>
         <div class="scope">
-          <div class="scope-item"><b>대회 준비 · 바디프로필</b><span>대회 일정에 맞춘 컨디션 체크, 포징, 근막이완 케어까지</span></div>
-          <div class="scope-item"><b>스포츠 동호인 훈련 · 경기력 향상</b><span>종목 동작에 맞춘 움직임 · 체력 · 근력 보강</span></div>
+          <div class="scope-item"><b>일반인 체력 · 근력 · 체형 관리</b><span>바로 설 수 있는 무게 중심과 접지 감각, 호흡과 코어부터 다시 세우는 일상 맞춤 운동 케어</span></div>
+          <div class="scope-item"><b>청소년 · 성장기 트레이닝</b><span>성장기 바른 자세, 기초 체력과 균형 잡힌 움직임 패턴 습관 형성</span></div>
+          <div class="scope-item"><b>시니어 · 실버 트레이닝</b><span>안전한 관절 가동성, 하체 근력과 보행 안정성으로 활기찬 일상 유지</span></div>
           <div class="scope-item"><b>부상 케어 · 근막이완(IASTM)</b><span>피부 패턴과 뭉친 근막을 살피고, 제한된 움직임을 풀어 안전하게 복귀</span></div>
-          <div class="scope-item"><b>체력 · 근력 · 체형 · 통증 관리</b><span>바로 설 수 있는 무게 중심과 접지 감각, 호흡과 코어부터 다시 세우는 맞춤 운동 케어</span></div>
+          <div class="scope-item"><b>스포츠 동호인 훈련 · 경기력 향상</b><span>종목 동작에 맞춘 움직임 · 체력 · 근력 보강</span></div>
+          <div class="scope-item"><b>바디프로필 · 컨디셔닝</b><span>체형 개선과 함께 최상의 컨디션으로 완성하는 바디프로필 준비</span></div>
+          <div class="scope-item is-wide"><b>대회 준비 · 선수 서포터</b><span>대회 일정에 맞춘 컨디션 체크, 포징, 근막이완 케어까지</span></div>
         </div>
       </div>
     </div>
