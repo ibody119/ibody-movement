@@ -563,6 +563,37 @@
   .aw-sport .venue-shot .g-thumb{border-radius:10px}
   .aw-sport .venue-shot .g-cap{padding:8px 2px 4px}
 
+  /* ---------- Competition emblem badge wall ---------- */
+  .emb-wall{margin-top:16px;padding-top:14px;border-top:1px solid rgba(230,198,122,.22);container-type:inline-size}
+  .emb-label{
+    display:flex;align-items:center;gap:7px;
+    font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.07em;line-height:1.45;color:var(--gold);
+  }
+  .emb-label::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold);flex:none}
+  .emb-grid{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 0;padding:0}
+  @media (min-width:760px){.emb-grid{gap:8px}}
+  .emb{
+    position:relative;min-width:0;min-height:58px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    padding:9px 4px 8px;border-radius:11px;text-align:center;
+    border:1px solid rgba(230,198,122,.28);
+    background:
+      radial-gradient(90% 100% at 50% 0%, rgba(230,198,122,.13), transparent 70%),
+      linear-gradient(170deg, rgba(23,28,37,.78), rgba(11,13,16,.72));
+  }
+  .emb::before{content:"";position:absolute;inset:2px;border-radius:8px;pointer-events:none;border:1px solid rgba(244,241,235,.055)}
+  .emb-ic{display:flex;color:var(--gold);line-height:0}
+  .emb-ic svg{width:16px;height:16px;display:block}
+  .emb-wm{
+    display:block;max-width:100%;
+    font-family:var(--sans);font-weight:800;font-size:clamp(8.25px,2.4vw,10.5px);
+    letter-spacing:.06em;line-height:1.18;color:#F6E3B4;
+    word-break:keep-all;overflow-wrap:normal;
+  }
+  @supports (container-type:inline-size){.emb-wm{font-size:clamp(8.25px,2.95cqi,11px)}}
+  @media (min-width:760px){.emb{min-height:62px;padding:10px 6px 9px}.emb-ic svg{width:17px;height:17px}.emb-wm{letter-spacing:.1em}}
+  @media (max-width:359px){.emb{padding-left:2px;padding-right:2px}.emb-wm{font-size:7.5px;letter-spacing:.04em}}
+
   /* ---------- F1 PIT STOP philosophy card ---------- */
   .aw-pit{
     position:relative;overflow:hidden;
@@ -1253,7 +1284,7 @@
             <span class="aw-k">PCA KOREA</span>
           </div>
           <h3>M1 부문 <em>1위</em></h3>
-          <p>PCA 코리아 대회 M1 부문 1위 시상식 현장입니다. 대회 D-1에는 근막 관리와 컨디션 체크까지, 선수가 최상의 상태로 무대에 오를 수 있도록 함께했습니다.</p>
+          <p>PCA 코리아 대회 M1 부문 1위. 준비 기간의 훈련 관리와 선수 케어, 대회 D-1 컨디션 체크·동행 관리까지 선수가 최상의 상태로 무대에 오를 수 있도록 함께했습니다.</p>
           <span class="aw-ticket">PCA 코리아 M1 부문 1위</span>
         </article>
       </div>
@@ -1288,7 +1319,21 @@
             <span class="aw-k">MUSCLEMANIA · DOMESTIC &amp; WORLD</span>
           </div>
           <h3>머슬마니아 · 피트니스 대회</h3>
-          <p><em>머슬마니아 국내 대회 · 마이애미 대회 · 세계 대회까지</em> 현장 컨디셔닝 · 근막이완(IASTM) · 무대 준비 서포터 동행</p>
+          <p><em>머슬마니아(국내 · 마이애미 · 세계) · PCA · NABBA · AGP · Monster Classic · M&amp;F · FITNESS STAR · MUSA · WNGP</em> 대회 선수 케어 · 컨디셔닝 서포터 동행 — 현장 컨디셔닝 · 근막이완(IASTM) · 무대 준비</p>
+          <div class="emb-wall" role="group" aria-label="대회 서포터 라인업">
+            <span class="emb-label">선수 케어 · 대회 서포터 라인업</span>
+            <ul class="emb-grid">
+              <li class="emb"><span class="emb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.3 18.2h15.4M5.2 18.2 4 7.8l4.3 3.4L12 5.4l3.7 5.8L20 7.8l-1.2 10.4"/></svg></span><span class="emb-wm">MUSCLEMANIA</span></li>
+              <li class="emb"><span class="emb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.4 5.2 6v5.3c0 4.1 2.8 7.1 6.8 8.5 4-1.4 6.8-4.4 6.8-8.5V6L12 3.4z"/><path d="m9 11.7 2.1 2.1 4-4.2"/></svg></span><span class="emb-wm">PCA</span></li>
+              <li class="emb"><span class="emb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.3C7.4 19.2 4.2 15.8 4.2 11.4 4.2 7.6 6.8 4.7 10.4 3.4M12 20.3c4.6-1.1 7.8-4.5 7.8-8.9 0-3.8-2.6-6.7-6.2-8"/><path d="m7.3 8.3-2.1-.7M6 12.4l-2.2.2M7.6 16.2l-1.7 1.4M16.7 8.3l2.1-.7M18 12.4l2.2.2M16.4 16.2l1.7 1.4"/></svg></span><span class="emb-wm">NABBA</span></li>
+              <li class="emb"><span class="emb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7.2 4.5h9.6l3 5.2L12 19.5 4.2 9.7l3-5.2z"/><path d="M4.2 9.7h15.6M9.6 4.5 12 19.5M14.4 4.5 12 19.5"/></svg></span><span class="emb-wm">AGP</span></li>
+              <li class="emb"><span class="emb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 8.5 12 4l8.4 4.5z"/><path d="M5 11.2h14M6.8 11.2v6.6M12 11.2v6.6M17.2 11.2v6.6M4 19.5h16"/></svg></span><span class="emb-wm">MONSTER CLASSIC</span></li>
+              <li class="emb"><span class="emb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13.4 3.2 6.6 13.6h4.9l-.9 7.2 6.8-10.4h-4.9l.9-7.2z"/></svg></span><span class="emb-wm">M&amp;F</span></li>
+              <li class="emb"><span class="emb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.6 2.55 5.2 5.7.8-4.1 4 1 5.7L12 16.6l-5.15 2.7 1-5.7-4.1-4 5.7-.8L12 3.6z"/></svg></span><span class="emb-wm">FITNESS STAR</span></li>
+              <li class="emb"><span class="emb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8.4 3.5 10.5 9M15.6 3.5 13.5 9"/><circle cx="12" cy="14.6" r="4.6"/><circle cx="12" cy="14.6" r="1.2"/></svg></span><span class="emb-wm">MUSA</span></li>
+              <li class="emb"><span class="emb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.3"/><path d="M3.9 12h16.2M12 3.7c2.4 2.3 3.6 5 3.6 8.3s-1.2 6-3.6 8.3c-2.4-2.3-3.6-5-3.6-8.3S9.6 6 12 3.7z"/></svg></span><span class="emb-wm">WNGP</span></li>
+            </ul>
+          </div>
         </article>
         <article class="aw-sport">
           <div class="aw-top">
@@ -1897,7 +1942,7 @@
           <div class="self-ba-copy">
             <span class="aw-k">윤쌤 본인 연구 · BEFORE / AFTER</span>
             <h3>직접 겪고 연구하며 만든 트레이닝 — <em>벌크 · 다이어트 · 불균형 관찰</em></h3>
-            <p>벌크업과 다이어트를 통해 체지방을 줄이고 근육을 만드는 과정에서 나타나는 몸의 이상 징후와, 잘못된 패턴이 부르는 불균형을 직접 관찰하고 연구했습니다. 여기에 현장에서 쌓은 회원님들의 데이터를 분석하고 배우며 검증해 낸, 몸으로 익힌 결과물로 트레이닝합니다.</p>
+            <p>벌크업과 다이어트를 통해 체지방을 줄이고 근육을 만드는 과정에서 나타나는 몸의 이상 징후와, 잘못된 패턴이 부르는 불균형을 직접 관찰했습니다. 여기에 현장에서 쌓은 회원님들의 데이터를 분석하고 배우며 검증해 낸, 몸으로 익힌 결과물로 트레이닝합니다.</p>
           </div>
         </div>
 
