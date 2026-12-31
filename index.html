@@ -267,6 +267,13 @@
   .fact b{display:block;font-family:var(--serif);font-weight:700;font-size:19px;letter-spacing:-.02em;color:var(--ink)}
   .fact span{display:block;margin-top:3px;font-size:13.5px;color:var(--faint);line-height:1.55}
   .fact span em{font-style:normal;color:var(--mint)}
+  .fact-link{color:var(--mint);text-decoration:underline;text-decoration-color:rgba(57,197,168,.55);text-decoration-thickness:1px;text-underline-offset:3px;border-radius:8px;transition:color .18s ease,background-color .18s ease,text-decoration-color .18s ease}
+  .fact-link:hover,.fact-link:active{color:#9EEBD9;background:var(--mint-soft);text-decoration-color:#9EEBD9}
+  .fact-link-inline{padding:6px 3px;margin:-6px -3px}
+  .fact .fact-links{display:flex;flex-wrap:wrap;align-items:center;gap:0 3px;margin:-9px 0}
+  .fact .fact-links .fact-link-item{display:inline-flex;align-items:center;gap:0 3px;min-width:0;margin-top:0}
+  .fact .fact-links .fact-link{display:inline-flex;align-items:center;min-height:44px;padding:0 6px}
+  .fact .fact-links .sep{display:inline;margin-top:0;color:var(--faint);user-select:none}
   .scope{display:grid;grid-template-columns:1fr;gap:10px}
   @media (min-width:620px){.scope{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
   .scope-item{
@@ -1198,8 +1205,8 @@
       </div>
       <div class="facts rv">
         <div class="fact"><b>1:1 코칭</b><span>근육학 · 해부학 · 근막경선 · 기능학 기반 맞춤 수업</span></div>
-        <div class="fact"><b>매일 12:00</b><span>유튜브 <em>움직임 한 입</em> 쇼츠</span></div>
-        <div class="fact"><b>3개 채널</b><span>@ibody119 · @everybody.119 · 움직임 한 입</span></div>
+        <div class="fact"><b>매일 12:00</b><span>유튜브 <a class="fact-link fact-link-inline" href="https://www.youtube.com/channel/UCBUqqQKqTmGvxJGG8fpVysQ" target="_blank" rel="noopener noreferrer">움직임 한 입</a> 쇼츠</span></div>
+        <div class="fact"><b>3개 채널</b><span class="fact-links"><a class="fact-link" href="https://www.instagram.com/ibody119/" target="_blank" rel="noopener noreferrer">@ibody119</a><span class="fact-link-item"><span class="sep" aria-hidden="true">·</span><a class="fact-link" href="https://www.instagram.com/everybody.119/" target="_blank" rel="noopener noreferrer">@everybody.119</a></span><span class="fact-link-item"><span class="sep" aria-hidden="true">·</span><a class="fact-link" href="https://www.youtube.com/channel/UCBUqqQKqTmGvxJGG8fpVysQ" target="_blank" rel="noopener noreferrer">움직임 한 입</a></span></span></div>
       </div>
 
       <div class="block-gap rv">
