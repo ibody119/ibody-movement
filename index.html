@@ -174,6 +174,25 @@
   }
   .btn-ghost:hover{border-color:rgba(230,198,122,.6);background:rgba(230,198,122,.07)}
   .hero .btn, .contact .btn{flex:1 1 230px;max-width:340px}
+  /* Hero CTA · single primary CTA + quiet inline link */
+  .hero-cta{
+    display:flex;flex-direction:column;align-items:center;gap:14px;
+    margin-top:clamp(22px,3.8vw,34px);
+  }
+  .hero-cta .btn{flex:0 0 auto;width:min(100%,300px);max-width:340px;min-height:56px}
+  .hero-cta .btn-arrow{display:inline-block;font-size:15px;line-height:1;transform:translateY(1px);transition:transform .18s ease}
+  .hero-cta .btn:hover .btn-arrow{transform:translateY(4px)}
+  .hero-inline-link{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:5px 2px;min-height:32px;
+    font-size:13.5px;font-weight:600;letter-spacing:-.005em;
+    color:var(--muted);text-decoration:none;
+    border-bottom:1px solid rgba(244,241,235,.18);
+    transition:color .2s ease, border-color .2s ease;
+  }
+  .hero-inline-link:hover, .hero-inline-link:focus-visible{color:var(--ink);border-color:var(--mint)}
+  .hero-inline-link .arrow{display:inline-block;font-size:12.5px;transition:transform .18s ease}
+  .hero-inline-link:hover .arrow{transform:translateX(3px)}
 
   /* ---------- Sections ---------- */
   .sec{padding:clamp(48px,7.4vw,84px) 0;border-top:1px solid var(--line);scroll-margin-top:calc(var(--head-h) + 10px)}
@@ -1124,15 +1143,9 @@
       </div>
       <h1>통증 없이 움직이고,<br><em>내 몸을 제대로</em> 쓰는 법</h1>
       <p class="hero-sub">근육학 · 해부학 · 움직임 기반 1:1 코칭 &amp; 데일리 가이드 — IBODY MOVEMENT</p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="https://open.kakao.com/o/sNYsYazf" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-          오픈카톡 문의하기
-        </a>
-        <a class="btn btn-ghost" href="https://www.instagram.com/ibody119/" target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r="1.1" fill="currentColor" stroke="none"/></svg>
-          인스타 DM 문의
-        </a>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#curriculum">프로그램 살펴보기 <span class="btn-arrow" aria-hidden="true">↓</span></a>
+        <a class="hero-inline-link" href="#contact">바로 문의 <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>
