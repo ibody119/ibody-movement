@@ -1196,25 +1196,6 @@
   }
   .lb-close svg{width:18px;height:18px}
 
-  /* ---------- 두 번 뒤로가기 종료 안내 토스트 ---------- */
-  .exit-toast{
-    position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));
-    transform:translate(-50%, 14px);
-    max-width:calc(100vw - 28px);
-    padding:12px 20px;border-radius:999px;
-    background:rgba(12, 18, 16, 0.94);
-    border:1px solid rgba(94, 234, 212, 0.45);
-    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
-    color:#fff;font-size:13.5px;font-weight:600;line-height:1.45;letter-spacing:-.01em;
-    text-align:center;word-break:keep-all;
-    box-shadow:0 12px 34px rgba(0,0,0,.5);
-    pointer-events:none;z-index:9999;
-    opacity:0;visibility:hidden;
-    transition:opacity .28s ease, transform .28s cubic-bezier(.2,.7,.2,1), visibility .28s ease;
-  }
-  .exit-toast.is-show{opacity:1;visibility:visible;transform:translate(-50%, 0)}
-  @media (prefers-reduced-motion:reduce){.exit-toast{transition:opacity .2s ease, visibility .2s ease;transform:translate(-50%, 0)}}
-
   /* ---------- Reveal ---------- */
   .js .rv{opacity:0;transform:translateY(16px);transition:opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1)}
   .js .rv.in{opacity:1;transform:none}
@@ -2360,9 +2341,6 @@
   </figure>
 </div>
 
-<!-- 두 번 뒤로가기 종료 안내 토스트 -->
-<div class="exit-toast" id="exitToast" role="status" aria-live="polite">뒤로 가기를 한 번 더 누르면 홈페이지가 종료됩니다.</div>
-
 <script>
 (function(){
   'use strict';
@@ -2464,46 +2442,11 @@
   var lbHistoryPushed = false;   // 라이트박스용으로 pushState한 히스토리 항목이 아직 남아 있는지
   var lbSkipPop = false;         // closeLb가 history.back()으로 되돌릴 때 오는 popstate는 무시
   var lbSkipPopTimer = null;
-  var exitToast = document.getElementById('exitToast');
-  var exitToastTimer = null;
   function lbIsOpen(){ return lb.classList.contains('is-open'); }
   // 새로고침 등으로 라이트박스 state만 히스토리에 남아 있으면 정리한다
   if(history.state && history.state.ibodyLightbox){
     try{ history.replaceState(null, '', location.href); }catch(err){}
   }
-  /* ---------- 두 번 뒤로가기 종료 안내 토스트 ---------- */
-  function exitToastShowing(){ return !!(exitToast && exitToast.classList.contains('is-show')); }
-  function hideExitToast(){
-    if(!exitToast) return;
-    clearTimeout(exitToastTimer);
-    exitToast.classList.remove('is-show');
-  }
-  function showExitToast(){
-    if(!exitToast || exitToastShowing()) return;
-    exitToast.classList.add('is-show');
-    clearTimeout(exitToastTimer);
-    exitToastTimer = setTimeout(function(){ exitToast.classList.remove('is-show'); }, 2500);
-  }
-  function guardStateActive(){
-    var st = history.state;
-    return !!(st && (st.ibodyExitGuard || st.ibodyLightbox));
-  }
-  // 첫 사용자 제스처에서 종료 가드 항목을 딱 1회 쌓는다 (이미 있으면 중복 push 금지)
-  function armExitGuard(){
-    if(exitToastShowing()) return;      // 토스트가 떠 있는 2.5초 동안은 다시 쌓지 않는다 — 한 번 더 누르면 바로 나가도록
-    if(guardStateActive()) return;
-    try{
-      if(location.hash){
-        // #섹션 앵커로 이미 쌓인 항목은 새 항목을 만들지 않고 가드로 바꿔 끼운다
-        history.replaceState({ ibodyExitGuard: true }, '', location.href);
-      } else {
-        history.pushState({ ibodyExitGuard: true }, '', location.href);
-      }
-    }catch(err){}
-  }
-  ['pointerdown','touchstart','click','keydown'].forEach(function(evt){
-    window.addEventListener(evt, armExitGuard, { capture: true, passive: true });
-  });
   function openLb(btn){
     lastFocus = btn;
     var srcImg = btn.querySelector('img');
@@ -2518,13 +2461,8 @@
     document.body.classList.add('lb-open');
     lbClose.focus();
     // 모바일 뒤로가기로 페이지를 나가지 않고 확대 창만 닫히도록 히스토리 항목을 하나 쌓는다
-    hideExitToast();
     if(!lbHistoryPushed){
       try{
-        // 라이트박스 항목은 항상 종료 가드(ibodyExitGuard) 위에 1개만 쌓는다
-        if(!(history.state && history.state.ibodyExitGuard)){
-          history.pushState({ ibodyExitGuard: true }, '', location.href);
-        }
         history.pushState({ ibodyLightbox: true }, '', location.href);
         lbHistoryPushed = true;
       }catch(err){ lbHistoryPushed = false; }
@@ -2557,32 +2495,8 @@
       clearTimeout(lbSkipPopTimer);
       return;
     }
-    // 확대 창이 열려 있으면 확대 창만 닫는다 — 종료 토스트 없음, ibodyExitGuard 상태 유지
-    if(lbIsOpen()){ closeLb({ fromPopState: true }); return; }
-    // 섹션 앵커(#hash) 이동도 popstate를 일으키므로 앵커 항목에서는 토스트를 띄우지 않는다
-    if(location.hash) return;
-    // 가드 항목으로 되돌아온 경우(가드 위에 쌓인 앵커 항목에서 복귀 등)는 가드를 그대로 두고 토스트를 띄우지 않는다
-    if(guardStateActive()) return;
-    // 가드가 소진된 상태 — 2.5초 안에 한 번 더 뒤로가기를 누르면 이전 페이지/앱으로 나간다
-    // (브라우저가 가드 항목을 쌓을 때의 저장 스크롤(보통 0)로 되돌리므로, 보던 위치를 그대로 붙잡아 둔다)
-    var keepY = window.scrollY;
-    if(keepY > 0) restoreScrollAfterGuardPop(keepY);
-    showExitToast();
+    if(lbIsOpen()) closeLb({ fromPopState: true });
   });
-  function restoreScrollAfterGuardPop(y){
-    var apply = function(){
-      if(lbIsOpen()) return;
-      if(Math.abs(window.scrollY - y) <= 2) return;
-      if(window.scrollY !== 0) return;   // 사용자가 그사이 직접 스크롤한 경우는 건드리지 않는다
-      var rootStyle = document.documentElement.style;
-      var prevBehavior = rootStyle.scrollBehavior;
-      rootStyle.scrollBehavior = 'auto';
-      window.scrollTo(0, y);
-      rootStyle.scrollBehavior = prevBehavior;
-    };
-    requestAnimationFrame(apply);
-    setTimeout(apply, 120);
-  }
   Array.prototype.forEach.call(document.querySelectorAll('.g-btn'), function(btn){
     btn.addEventListener('click', function(){ openLb(btn); });
   });
