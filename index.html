@@ -1007,6 +1007,7 @@
   .rev-field{display:flex;flex-direction:column;gap:7px;min-width:0}
   .rev-label{font-size:13px;font-weight:600;color:var(--ink);letter-spacing:-.01em}
   .rev-label i{font-style:normal;font-weight:500;color:var(--faint);font-size:11.5px;margin-left:4px}
+  .rev-char{align-self:flex-end;margin-top:-3px;font-family:var(--mono);font-size:11.5px;color:var(--faint);line-height:1}
   .rev-field select,.rev-field input,.rev-field textarea{
     width:100%;font:inherit;font-size:15px;color:var(--ink);
     background:#0c1016;border:1px solid var(--line-strong);border-radius:12px;
@@ -2176,8 +2177,9 @@
             <input id="revPeriod" name="period" type="text" maxlength="30" placeholder="예: 8주 · 12회" autocomplete="off">
           </label>
           <label class="rev-field">
-            <span class="rev-label">실제 후기 내용</span>
-            <textarea id="revText" name="text" rows="4" maxlength="600" placeholder="실제로 겪으신 변화와 느낌을 편하게 적어 주세요."></textarea>
+            <span class="rev-label">실제 후기 내용 <i>(최대 2,000자)</i></span>
+            <textarea id="revText" name="text" rows="4" maxlength="2000" placeholder="실제로 겪으신 변화와 느낌을 편하게 적어 주세요."></textarea>
+            <span class="rev-char" id="revCharCount">0 / 2,000</span>
           </label>
           <p class="rev-error" id="revError" role="alert" hidden></p>
           <div class="rev-actions">
@@ -2625,6 +2627,7 @@
   var revNickEl = document.getElementById('revNick');
   var revPeriodEl = document.getElementById('revPeriod');
   var revTextEl = document.getElementById('revText');
+  var revCharEl = document.getElementById('revCharCount');
   var revSubmitBtn = revForm ? revForm.querySelector('.rev-submit') : null;
   var REV_EMPTY_TITLE = '아직 등록된 후기가 없습니다. 첫 후기를 남겨 주세요.';
   var REV_EMPTY_SUB = '위 입력 칸에 실제로 있었던 일을 남겨 주시면, 이 자리에 바로 보입니다.';
@@ -2632,6 +2635,14 @@
   var revLoaded = false;
   var revSeq = 0;
   var revSavedTimer = null;
+  var REV_MAX = 2000;
+
+  function revCharFmt(n){
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function revCharUpdate(){
+    if(revCharEl && revTextEl) revCharEl.textContent = revCharFmt(revTextEl.value.length) + ' / ' + revCharFmt(REV_MAX);
+  }
 
   function revFmtDate(iso){
     var d = new Date(iso);
@@ -2753,6 +2764,10 @@
         }
       });
   }
+  if(revTextEl){
+    revTextEl.addEventListener('input', revCharUpdate);
+    revCharUpdate();
+  }
   if(revForm){
     revForm.addEventListener('submit', function(e){
       e.preventDefault();
@@ -2784,6 +2799,7 @@
           revSeq++;                 // 진행 중이던 이전 GET 응답이 방금 등록한 후기를 덮어쓰지 않도록 무효화
           revSetSubmitting(false);
           revForm.reset();
+          revCharUpdate();
           if(revLoaded){
             revItems.unshift(rec);
             renderReviews();
