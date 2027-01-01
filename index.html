@@ -2439,6 +2439,14 @@
   var lbTag = document.getElementById('lbTag');
   var lbClose = document.getElementById('lbClose');
   var lastFocus = null;
+  var lbHistoryPushed = false;   // 라이트박스용으로 pushState한 히스토리 항목이 아직 남아 있는지
+  var lbSkipPop = false;         // closeLb가 history.back()으로 되돌릴 때 오는 popstate는 무시
+  var lbSkipPopTimer = null;
+  function lbIsOpen(){ return lb.classList.contains('is-open'); }
+  // 새로고침 등으로 라이트박스 state만 히스토리에 남아 있으면 정리한다
+  if(history.state && history.state.ibodyLightbox){
+    try{ history.replaceState(null, '', location.href); }catch(err){}
+  }
   function openLb(btn){
     lastFocus = btn;
     var srcImg = btn.querySelector('img');
@@ -2452,20 +2460,50 @@
     lb.setAttribute('aria-hidden','false');
     document.body.classList.add('lb-open');
     lbClose.focus();
+    // 모바일 뒤로가기로 페이지를 나가지 않고 확대 창만 닫히도록 히스토리 항목을 하나 쌓는다
+    if(!lbHistoryPushed){
+      try{
+        history.pushState({ ibodyLightbox: true }, '', location.href);
+        lbHistoryPushed = true;
+      }catch(err){ lbHistoryPushed = false; }
+    }
   }
-  function closeLb(){
+  function closeLb(opts){
+    var fromPopState = !!(opts && opts.fromPopState);
+    var wasOpen = lbIsOpen();
     lb.classList.remove('is-open');
     lb.setAttribute('aria-hidden','true');
     document.body.classList.remove('lb-open');
-    if(lastFocus && lastFocus.focus) lastFocus.focus();
+    if(wasOpen && lastFocus && lastFocus.focus){
+      try{ lastFocus.focus({preventScroll:true}); }catch(err){ lastFocus.focus(); }
+    }
+    if(fromPopState){
+      lbHistoryPushed = false;
+    } else if(lbHistoryPushed){
+      // ×·배경·Escape로 닫을 때는 쌓아 둔 히스토리 항목을 되돌린다
+      lbHistoryPushed = false;
+      lbSkipPop = true;
+      clearTimeout(lbSkipPopTimer);
+      lbSkipPopTimer = setTimeout(function(){ lbSkipPop = false; }, 800);
+      try{ history.back(); }
+      catch(err){ lbSkipPop = false; clearTimeout(lbSkipPopTimer); }
+    }
   }
+  window.addEventListener('popstate', function(){
+    if(lbSkipPop){
+      lbSkipPop = false;
+      clearTimeout(lbSkipPopTimer);
+      return;
+    }
+    if(lbIsOpen()) closeLb({ fromPopState: true });
+  });
   Array.prototype.forEach.call(document.querySelectorAll('.g-btn'), function(btn){
     btn.addEventListener('click', function(){ openLb(btn); });
   });
-  lbClose.addEventListener('click', closeLb);
+  lbClose.addEventListener('click', function(){ closeLb(); });
   lb.addEventListener('click', function(e){ if(e.target === lb) closeLb(); });
   document.addEventListener('keydown', function(e){
-    if(e.key === 'Escape' && lb.classList.contains('is-open')) closeLb();
+    if(e.key === 'Escape' && lbIsOpen()) closeLb();
   });
 
   /* ---------- Before / After slider ---------- */
