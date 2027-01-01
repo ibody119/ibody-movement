@@ -1022,6 +1022,12 @@
   .rev-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
   .rev-submit{min-height:50px;padding:0 24px;font-size:15px;border:0}
   .rev-saved{font-size:13px;font-weight:600;color:var(--mint)}
+  .rev-submit:disabled{opacity:.6;cursor:default}
+  .rev-loading{
+    padding:24px 18px;border-radius:20px;border:1px solid var(--line);
+    background:rgba(18,22,29,.4);text-align:center;font-size:13px;color:var(--faint);line-height:1.6;
+  }
+  .rev-loading[hidden]{display:none}
   .rev-list-head{display:flex;justify-content:flex-end;margin-bottom:8px}
   .rev-count{font-family:var(--mono);font-size:11.5px;color:var(--faint)}
   .rev-list{display:grid;grid-template-columns:1fr;gap:10px}
@@ -2157,6 +2163,7 @@
                 <option>산전 · 산후 케어</option>
                 <option>대회 준비·바디프로필</option>
                 <option>체력·근력</option>
+                <option value="기타">기타</option>
               </select>
             </label>
             <label class="rev-field">
@@ -2175,27 +2182,27 @@
           <p class="rev-error" id="revError" role="alert" hidden></p>
           <div class="rev-actions">
             <button class="btn btn-primary rev-submit" type="submit">후기 남기기</button>
-            <span class="rev-saved" id="revSaved" role="status" hidden>저장되었습니다.</span>
+            <span class="rev-saved" id="revSaved" role="status" hidden>소중한 후기가 등록되었습니다!</span>
           </div>
         </form>
 
         <div class="rev-list-head">
-          <span class="rev-count" id="revCount">등록된 후기 0</span>
+          <span class="rev-count" id="revCount">등록된 후기 …</span>
         </div>
         <!-- REAL_REVIEW_SLOT
-             아래 #revList 는 localStorage 의 ibody119_rev_<id> 키를 읽어 카드로 그립니다.
-             실제 후기가 쌓이면 이 리스트가 그대로 채워집니다. 가짜 후기는 절대 넣지 않습니다.
-             (다른 기기에서도 보이게 하려면 같은 내용을 JS 없이 <article class="rev-card"> 로 옮겨 적으면 됩니다.) -->
+             아래 #revList 는 Google Apps Script(웹 앱) + Google Sheets 의 실제 공용 후기 게시판을
+             읽어(GET) 카드로 그립니다. 실제 회원님이 남긴 후기만 표시하며, 가짜 후기는 절대 넣지 않습니다. -->
+        <div class="rev-loading" id="revLoading">후기를 불러오는 중…</div>
         <div class="rev-list" id="revList" aria-live="polite"></div>
-        <div class="rev-empty" id="revEmpty">
+        <div class="rev-empty" id="revEmpty" hidden>
           <div class="rs-q" aria-hidden="true">“</div>
-          <b>첫 번째 실제 후기를 기다리고 있어요</b>
-          <span>위 입력 칸에 실제로 있었던 일을 남겨 주시면, 이 자리에 바로 보입니다.</span>
+          <b id="revEmptyTitle">아직 등록된 후기가 없습니다. 첫 후기를 남겨 주세요.</b>
+          <span id="revEmptySub">위 입력 칸에 실제로 있었던 일을 남겨 주시면, 이 자리에 바로 보입니다.</span>
         </div>
 
         <p class="review-note">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
-          ※ 후기는 이 브라우저에 저장됩니다. 무료 설문폼(Google Forms·Tally 등)으로 연동하면 방문 회원님도 직접 남길 수 있어요.
+          ※ 작성한 후기는 홈페이지에 등록되어 함께 공유됩니다. (개인정보·연락처는 적지 말아 주세요.)
         </p>
       </div>
     </div>
@@ -2603,133 +2610,199 @@
   });
   selectCase(0);
 
-  /* ---------- Reviews: localStorage, one key per review (ibody119_rev_<id>) ---------- */
-  var REV_PREFIX = 'ibody119_rev_';
+  /* ---------- Reviews: Google Apps Script(웹 앱) + Google Sheets 공용 후기 게시판 ---------- */
+  var REV_API = 'https://script.google.com/macros/s/AKfycbzMgS4esUGx1NfoCgTvOkTz1ip4cqYP7-vg_1o4shGwGH2B96LZvkZAponaWUYWyVlxLw/exec';
   var revForm = document.getElementById('revForm');
   var revList = document.getElementById('revList');
   var revEmpty = document.getElementById('revEmpty');
+  var revEmptyTitle = document.getElementById('revEmptyTitle');
+  var revEmptySub = document.getElementById('revEmptySub');
   var revCount = document.getElementById('revCount');
   var revError = document.getElementById('revError');
   var revSaved = document.getElementById('revSaved');
-  var memStore = {};
-  function lsKeys(){
-    try{ return Object.keys(localStorage).filter(function(k){ return k.indexOf(REV_PREFIX) === 0; }); }
-    catch(e){ return Object.keys(memStore); }
+  var revLoading = document.getElementById('revLoading');
+  var revCareEl = document.getElementById('revCare');
+  var revNickEl = document.getElementById('revNick');
+  var revPeriodEl = document.getElementById('revPeriod');
+  var revTextEl = document.getElementById('revText');
+  var revSubmitBtn = revForm ? revForm.querySelector('.rev-submit') : null;
+  var REV_EMPTY_TITLE = '아직 등록된 후기가 없습니다. 첫 후기를 남겨 주세요.';
+  var REV_EMPTY_SUB = '위 입력 칸에 실제로 있었던 일을 남겨 주시면, 이 자리에 바로 보입니다.';
+  var revItems = [];
+  var revLoaded = false;
+  var revSeq = 0;
+  var revSavedTimer = null;
+
+  function revFmtDate(iso){
+    var d = new Date(iso);
+    if(isNaN(d.getTime())) return '';
+    var mm = String(d.getMonth() + 1); if(mm.length < 2){ mm = '0' + mm; }
+    var dd = String(d.getDate()); if(dd.length < 2){ dd = '0' + dd; }
+    return d.getFullYear() + '.' + mm + '.' + dd;
   }
-  function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return memStore[k] || null; } }
-  function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){ memStore[k] = v; } }
-  function lsDel(k){ try{ localStorage.removeItem(k); }catch(e){ delete memStore[k]; } }
-  function loadReviews(){
-    var out = [];
-    lsKeys().forEach(function(k){
-      try{
-        var o = JSON.parse(lsGet(k));
-        if(o && typeof o.text === 'string' && o.text.length){ o._key = k; out.push(o); }
-      }catch(e){}
-    });
-    out.sort(function(a, b){ return (b.at || 0) - (a.at || 0); });
-    return out;
+  function revCard(r){
+    var card = document.createElement('article');
+    card.className = 'rev-card';
+
+    var top = document.createElement('div');
+    top.className = 'rev-card-top';
+    if(r.category){
+      var badge = document.createElement('span');
+      badge.className = 'rev-badge';
+      badge.textContent = r.category;
+      top.appendChild(badge);
+    }
+    var nick = document.createElement('span');
+    nick.className = 'rev-nick';
+    nick.textContent = r.nickname || '회원님';
+    top.appendChild(nick);
+    if(r.duration){
+      var per = document.createElement('span');
+      per.className = 'rev-period';
+      per.textContent = '· ' + r.duration;
+      top.appendChild(per);
+    }
+    card.appendChild(top);
+
+    var body = document.createElement('p');
+    body.className = 'rev-body';
+    body.textContent = r.content || '';
+    card.appendChild(body);
+
+    var dateText = revFmtDate(r.timestamp);
+    if(dateText){
+      var foot = document.createElement('div');
+      foot.className = 'rev-foot';
+      var dt = document.createElement('span');
+      dt.className = 'rev-date';
+      dt.textContent = dateText;
+      foot.appendChild(dt);
+      card.appendChild(foot);
+    }
+    return card;
+  }
+  function revEmptySet(title, sub){
+    if(revEmptyTitle) revEmptyTitle.textContent = title;
+    if(revEmptySub) revEmptySub.textContent = sub;
   }
   function renderReviews(){
     if(!revList) return;
-    var list = loadReviews();
     revList.textContent = '';
-    if(revCount) revCount.textContent = '등록된 후기 ' + list.length;
-    if(revEmpty) revEmpty.hidden = list.length > 0;
-    list.forEach(function(r){
-      var card = document.createElement('article');
-      card.className = 'rev-card';
-      card.setAttribute('data-key', r._key);
-
-      var top = document.createElement('div');
-      top.className = 'rev-card-top';
-      if(r.care){
-        var badge = document.createElement('span');
-        badge.className = 'rev-badge';
-        badge.textContent = r.care;
-        top.appendChild(badge);
+    if(revCount) revCount.textContent = '등록된 후기 ' + revItems.length;
+    if(revEmpty){
+      if(revItems.length > 0){
+        revEmpty.hidden = true;
+      } else {
+        revEmptySet(REV_EMPTY_TITLE, REV_EMPTY_SUB);
+        revEmpty.hidden = false;
       }
-      var nick = document.createElement('span');
-      nick.className = 'rev-nick';
-      nick.textContent = r.nick || '회원님';
-      top.appendChild(nick);
-      if(r.period){
-        var per = document.createElement('span');
-        per.className = 'rev-period';
-        per.textContent = '· ' + r.period;
-        top.appendChild(per);
-      }
-      card.appendChild(top);
-
-      var body = document.createElement('p');
-      body.className = 'rev-body';
-      body.textContent = r.text;
-      card.appendChild(body);
-
-      var foot = document.createElement('div');
-      foot.className = 'rev-foot';
-
-      var del = document.createElement('button');
-      del.type = 'button';
-      del.className = 'rev-del';
-      del.textContent = '삭제';
-      del.setAttribute('aria-label', '이 후기 삭제');
-      var armed = false, timer = null;
-      del.addEventListener('click', function(){
-        if(!armed){
-          armed = true;
-          del.classList.add('is-confirm');
-          del.textContent = '한 번 더 누르면 삭제';
-          clearTimeout(timer);
-          timer = setTimeout(function(){
-            armed = false;
-            del.classList.remove('is-confirm');
-            del.textContent = '삭제';
-          }, 3000);
-          return;
-        }
-        clearTimeout(timer);
-        lsDel(r._key);
-        renderReviews();
-      });
-      foot.appendChild(del);
-      card.appendChild(foot);
-
-      revList.appendChild(card);
-    });
+    }
+    revItems.forEach(function(r){ revList.appendChild(revCard(r)); });
   }
   function revErr(msg){
     if(!revError) return;
     revError.textContent = msg || '';
     revError.hidden = !msg;
   }
+  function revShowSaved(msg){
+    if(!revSaved) return;
+    revSaved.textContent = msg;
+    revSaved.hidden = false;
+    clearTimeout(revSavedTimer);
+    revSavedTimer = setTimeout(function(){ revSaved.hidden = true; }, 3600);
+  }
+  function revLoadingSet(on){
+    if(revLoading) revLoading.hidden = !on;
+  }
+  function revSetSubmitting(on){
+    if(revSubmitBtn){
+      revSubmitBtn.disabled = !!on;
+      revSubmitBtn.textContent = on ? '등록 중...' : '후기 남기기';
+    }
+    if(revForm) revForm.setAttribute('aria-busy', on ? 'true' : 'false');
+  }
+  function revFetchJson(url, opts){
+    return fetch(url, opts).then(function(res){
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    });
+  }
+  function loadReviews(){
+    var seq = ++revSeq;
+    if(!revLoaded) revLoadingSet(true);
+    revFetchJson(REV_API + '?t=' + Date.now(), { method: 'GET', cache: 'no-store' })
+      .then(function(data){
+        if(seq !== revSeq) return;
+        if(!data || data.ok !== true || !data.reviews || typeof data.reviews.length !== 'number'){
+          throw new Error('bad response');
+        }
+        revItems = data.reviews.slice();
+        revLoaded = true;
+        revLoadingSet(false);
+        renderReviews();
+      })
+      .catch(function(){
+        if(seq !== revSeq) return;
+        revLoadingSet(false);
+        if(!revLoaded){
+          if(revCount) revCount.textContent = '등록된 후기 —';
+          if(revEmpty){
+            revEmptySet('후기 목록을 불러오지 못했습니다.', '잠시 후 새로고침해 주세요.');
+            revEmpty.hidden = false;
+          }
+        }
+      });
+  }
   if(revForm){
     revForm.addEventListener('submit', function(e){
       e.preventDefault();
-      var careEl = document.getElementById('revCare');
-      var nickEl = document.getElementById('revNick');
-      var periodEl = document.getElementById('revPeriod');
-      var textEl = document.getElementById('revText');
-      var care = careEl.value;
-      var nick = nickEl.value.replace(/\s+/g, ' ').trim();
-      var period = periodEl.value.replace(/\s+/g, ' ').trim();
-      var text = textEl.value.trim();
-      if(!care){ revErr('케어 분야를 선택해 주세요.'); careEl.focus(); return; }
-      if(!nick){ revErr('닉네임을 입력해 주세요. (예: 김*지님)'); nickEl.focus(); return; }
-      if(text.length < 5){ revErr('후기 내용을 5자 이상 입력해 주세요.'); textEl.focus(); return; }
+      if(revSubmitBtn && revSubmitBtn.disabled) return;
+      var care = revCareEl ? revCareEl.value : '';
+      var nick = revNickEl ? revNickEl.value.replace(/\s+/g, ' ').trim() : '';
+      var period = revPeriodEl ? revPeriodEl.value.replace(/\s+/g, ' ').trim() : '';
+      var text = revTextEl ? revTextEl.value.trim() : '';
+      if(!care){ revErr('케어 분야를 선택해 주세요.'); if(revCareEl) revCareEl.focus(); return; }
+      if(!nick){ revErr('닉네임을 입력해 주세요. (예: 김*지님)'); if(revNickEl) revNickEl.focus(); return; }
+      if(!text){ revErr('후기 내용을 입력해 주세요.'); if(revTextEl) revTextEl.focus(); return; }
+      if(text.length < 5){ revErr('후기 내용을 5자 이상 입력해 주세요.'); if(revTextEl) revTextEl.focus(); return; }
       revErr('');
-      var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      var rec = { care: care, nick: nick, period: period, text: text, at: Date.now() };
-      lsSet(REV_PREFIX + id, JSON.stringify(rec));
-      revForm.reset();
-      if(revSaved){
-        revSaved.hidden = false;
-        setTimeout(function(){ revSaved.hidden = true; }, 2400);
-      }
-      renderReviews();
+      if(revSaved) revSaved.hidden = true;
+      revSetSubmitting(true);
+      revFetchJson(REV_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ category: care, nickname: nick, duration: period, content: text })
+      })
+        .then(function(data){
+          if(!data || data.ok !== true){
+            var er = new Error((data && data.error) ? String(data.error) : '잠시 후 다시 시도해 주세요.');
+            er.userFacing = true;
+            throw er;
+          }
+          var r = data.review || { timestamp: new Date().toISOString(), category: care, nickname: nick, duration: period, content: text };
+          var rec = { timestamp: r.timestamp, category: r.category, nickname: r.nickname, duration: r.duration, content: r.content };
+          revSeq++;                 // 진행 중이던 이전 GET 응답이 방금 등록한 후기를 덮어쓰지 않도록 무효화
+          revSetSubmitting(false);
+          revForm.reset();
+          if(revLoaded){
+            revItems.unshift(rec);
+            renderReviews();
+          } else {
+            revItems = [rec];
+            renderReviews();
+            revLoaded = false;
+            loadReviews();          // 첫 목록 로드 전이었다면 서버 목록과 다시 맞춘다
+          }
+          revShowSaved('소중한 후기가 등록되었습니다!');
+        })
+        .catch(function(err){
+          revSetSubmitting(false);
+          var msg = (err && err.userFacing) ? err.message : '등록에 실패했습니다. 잠시 후 다시 시도해 주세요.';
+          revErr(msg + ' 입력하신 내용은 그대로 남아 있습니다.');
+        });
     });
   }
-  renderReviews();
+  loadReviews();
 })();
 </script>
 </body>
